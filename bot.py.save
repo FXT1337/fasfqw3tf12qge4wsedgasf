@@ -1,0 +1,96 @@
+import asynci
+
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+from telethon import TelegramClient
+from apscheduler.schedulers.background import BackgroundScheduler
+
+# Ваши данные API Telegram
+API_ID = 1234567       # Замените на ваш реальный api_id (число)
+API_HASH = "ваш_api_hash"  # Замените на ваш реальный api_hash (строка)
+
+client = TelegramClient('telegram_session', API_ID, API_HASH)
+scheduler = BackgroundScheduler()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Код инициализации при старте
+    print("Инициализация подключения к Telegram на сервере...")
+    await client.start()
+    scheduler.start()
+    print("✅ УСПЕХ: Клиент Telegram успешно подключен и авторизован!")
+    
+    yield
+    
+    # Код при выключении
+    scheduler.shutdown()
+    if client.is_connected():
+        await client.disconnect()
+    print("🛑 Сервер остановлен.")
+
+app = FastAPI(lifespan=lifespan)
+
+class Task(BaseModel):
+    link: str
+    text: str
+    formatting: Optional[str] = "HTML"
+    interval: Optional[str] = "Каждый час в 00 минут"
+
+class MailingRequest(BaseModel):
+    tasks: List[Task]
+
+async def send_messages_async(tasks):
+    """Асинхронная функция отправки сообщений через Telethon"""
+    sent_count = 0
+    if not client.is_connected():
+        await client.connect()
+
+    for task in tasks:
+        try:
+            await client.send_message(task.link, task.text, parse_mode=task.formatting)
+            sent_count += 1
+            print(f"✅ Успешно отправлено в {task.link}")
+        except Exception as e:
+            print(f"❌ Ошибка отправки в {task.link}: {e}")
+    return sent_count
+
+def job_wrapper(tasks):
+    """Обертка для запуска асинхронной рассылки из синхронного планировщика"""
+    asyncio.run(send_messages_async(tasks))
+
+@app.post("/start_mailing")
+def start_mailing(req: MailingRequest):
+    try:
+        # Очищаем старые задачи, чтобы при новом запросе расписание обновилось
+        scheduler.remove_all_jobs()
+        
+        tasks_data = [t.dict() for t in req.tasks]
+        
+        # Определяем интервал на основе первой задачи
+        interval_str = tasks_data[0].get("interval", "Час")
+        
+        # Настраиваем расписание в APScheduler
+        if "минут" in interval_str:
+            mins = int(''.join(filter(str.isdigit, interval_str)) or 5)
+            scheduler.add_job(job_wrapper, 'interval', minutes=mins, args=[tasks_data], id="mailing_job")
+            print(f"📅 Задача добавлена на сервере: каждые {mins} минут.")
+        elif "час" in interval_str or "Час" in interval_str:
+            scheduler.add_job(job_wrapper, 'interval', hours=1, args=[tasks_data], id="mailing_job")
+            print("📅 Задача добавлена на сервере: каждый 1 час.")
+        else:
+            scheduler.add_job(job_wrapper, 'interval', hours=1, args=[tasks_data], id="mailing_job")
+            print("📅 Задача добавлена на сервере: по умолчанию раз в час.")
+
+        # Сразу выполняем отправку один раз при старте таймера (опционально)
+        job_wrapper(tasks_data)
+
+        return {"success": True, "message": "Рассылка успешно настроена на 24/7 на сервере!", "sent_count": len(tasks_data)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/stop_mailing")
+def stop_mailing():
+    scheduler.remove_all_jobs()
+    return {"success": True, "message": "Рассылка остановлена на сервере."}

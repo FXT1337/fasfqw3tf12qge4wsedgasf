@@ -1,0 +1,39 @@
+{
+    "tasks": [
+        {
+            "link": "https://t.me/buyxsellrahatov/9",
+            "text": "<u><b>Продам:</b></u>\n<b>C63 на виниле\nG90 на виниле\nВаз 2114 Сагитов\nM3 G81 Turing\n</b>",
+            "formatting": "HTML",
+            "interval": "Каждый час в 00 минут",
+            "enabled": true,
+            "delete_previous": true
+        },
+        {
+            "link": "https://t.me/buyxsellrahatov/7",
+            "text": "<u><b>Куплю:</b></u>\n\n<b>Донат авто - любой стоимости\n\nТак же беру имущество под выкуп, что бы вам отыграться, процент минимальный</b>",
+            "formatting": "HTML",
+            "interval": "Каждый час в 00 минут",
+            "enabled": true,
+            "delete_previous": true
+        },
+        {
+            "link": "https://t.me/buyxsellrahatov/11",
+            "text": "<u><b>Продам номера:</b></u>\n\n<b>К001УМ01\nК001МС01\nР001ОМ77</b>",
+            "formatting": "HTML",
+            "interval": "Каждый час в 00 минут",
+            "enabled": true,
+            "delete_previous": true
+        },
+        {
+            "link": "-1002455061728",
+            "text": "<u><b>Куплю:</b></u>\n<b>Донат авто - любой стоимости.</b>\nТак же беру имущество под выкуп, что бы вам отыграться, процент минимальный\n\n<u><b>Продам:</b></u>\n<i><b>Номера</b></i>\nК001УМ01\nК001МС01\nР001ОМ77\n\n<i><b>Машины</b></i>\nC63 на виниле\nG90 на виниле\nВаз 2114 Сагитов\nM3 G81 Turing",
+            "formatting": "HTML",
+            "interval": "Каждый час в 00 минут",
+            "enabled": true,
+            "delete_previous": true
+        }
+    ],
+    "account_id": "acc_fd49f9c4",
+    "human_mode": true,
+    "is_running": false
+}
